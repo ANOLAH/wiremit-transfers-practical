@@ -2,4 +2,10 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 .venv/
+venv/
 .env
+.coverage
+htmlcov/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/

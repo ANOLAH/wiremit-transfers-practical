@@ -1,0 +1,46 @@
+# One command: docker compose up --build
+# The API is at http://localhost:8000/ and the docs at http://localhost:8000/docs.
+#
+# PostgreSQL runs the files in /docker-entrypoint-initdb.d only when the data
+# volume is empty. After the first start, schema or seed edits apply with:
+#   docker compose down -v && docker compose up --build
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wiremit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wiremit}
+      POSTGRES_DB: ${POSTGRES_DB:-wiremit}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb/00-create-test-database.sql:/docker-entrypoint-initdb.d/00-create-test-database.sql:ro
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./db:/sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB && psql -U $$POSTGRES_USER -d $$POSTGRES_DB -tAc 'SELECT count(*) FROM customers' | grep -Eq '[1-9]'",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wiremit}:${POSTGRES_PASSWORD:-wiremit}@db:5432/${POSTGRES_DB:-wiremit}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  pgdata:
