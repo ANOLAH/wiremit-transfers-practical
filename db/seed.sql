@@ -7,12 +7,8 @@
 -- Timestamps are relative to the moment you run this file, in Africa/Harare,
 -- so the questions in db/queries.sql keep matching after the clock moves.
 --
--- Money is USD. The fee column is sample data only. The table rule is just
--- fee >= 2.00; a later API will own the real fee formula. The samples follow:
---   amount <=  25.00 -> fee 2.00  (the minimum, on the constraint boundary)
---   amount <= 100.00 -> fee 2.50
---   amount <= 400.00 -> fee 5.00
---   amount >  400.00 -> fee 8.00
+-- Money is USD. The fee is 3% of the amount, rounded half up to the nearest
+-- cent, with a minimum of 2.00 USD. This matches the rule in app/fee.py.
 -- Amounts 10.00 and 1000.00 are included because those are the inclusive limits.
 
 SET TIME ZONE 'Africa/Harare';
@@ -90,21 +86,21 @@ SELECT
 FROM (
     VALUES
         -- Tendai: history last month, plus an old pending and a fresh pending.
-        ('tendai.moyo@example.com',      '0774111001',    'EcoCash',       50.00,  2.50,  52.50,  'PAID',      'last_month_early'),
-        ('tendai.moyo@example.com',      '0214001234567', 'CBZ Bank',     200.00,  5.00, 205.00,  'PAID',      'last_month_mid'),
-        ('tendai.moyo@example.com',      '0774111001',    'EcoCash',       75.00,  2.50,  77.50,  'PENDING',   'pending_old_3h'),
-        ('tendai.moyo@example.com',      '0214001234567', 'CBZ Bank',     150.00,  5.00, 155.00,  'PENDING',   'pending_recent_4m'),
+        ('tendai.moyo@example.com',      '0774111001',    'EcoCash',       50.00,  2.00,  52.00,  'PAID',      'last_month_early'),
+        ('tendai.moyo@example.com',      '0214001234567', 'CBZ Bank',     200.00,  6.00, 206.00,  'PAID',      'last_month_mid'),
+        ('tendai.moyo@example.com',      '0774111001',    'EcoCash',       75.00,  2.25,  77.25,  'PENDING',   'pending_old_3h'),
+        ('tendai.moyo@example.com',      '0214001234567', 'CBZ Bank',     150.00,  4.50, 154.50,  'PENDING',   'pending_recent_4m'),
         ('tendai.moyo@example.com',      '0774111001',    'EcoCash',       10.00,  2.00,  12.00,  'PAID',      'this_month_mid'),
         -- Rudo: includes both amount limits (see the 1000.00 row) and a cancellation.
-        ('rudo.ndlovu@example.com',      '0774222002',    'InnBucks',     320.00,  5.00, 325.00,  'PAID',      'this_month_early'),
-        ('rudo.ndlovu@example.com',      '9140002233441', 'Stanbic Bank', 1000.00, 8.00, 1008.00, 'PAID',      'this_month_mid'),
+        ('rudo.ndlovu@example.com',      '0774222002',    'InnBucks',     320.00,  9.60, 329.60,  'PAID',      'this_month_early'),
+        ('rudo.ndlovu@example.com',      '9140002233441', 'Stanbic Bank', 1000.00, 30.00, 1030.00, 'PAID',      'this_month_mid'),
         ('rudo.ndlovu@example.com',      '0774222002',    'InnBucks',      25.00,  2.00,  27.00,  'FAILED',    'failed_recent_2h'),
-        ('rudo.ndlovu@example.com',      '9140002233441', 'Stanbic Bank',  80.00,  2.50,  82.50,  'CANCELLED', 'last_month_late'),
-        ('rudo.ndlovu@example.com',      '0774222002',    'InnBucks',     250.00,  5.00, 255.00,  'PENDING',   'pending_recent_7m'),
+        ('rudo.ndlovu@example.com',      '9140002233441', 'Stanbic Bank',  80.00,  2.40,  82.40,  'CANCELLED', 'last_month_late'),
+        ('rudo.ndlovu@example.com',      '0774222002',    'InnBucks',     250.00,  7.50, 257.50,  'PENDING',   'pending_recent_7m'),
         -- Tafadzwa: current-month activity only.
-        ('tafadzwa.sibanda@example.com', '1002456789012', 'CABS',         120.00,  5.00, 125.00,  'PAID',      'paid_recent_25m'),
-        ('tafadzwa.sibanda@example.com', '2003789012345', 'Steward Bank',  40.00,  2.50,  42.50,  'FAILED',    'this_month_early'),
-        ('tafadzwa.sibanda@example.com', '1002456789012', 'CABS',         500.00,  8.00, 508.00,  'PENDING',   'pending_old_90m'),
+        ('tafadzwa.sibanda@example.com', '1002456789012', 'CABS',         120.00,  3.60, 123.60,  'PAID',      'paid_recent_25m'),
+        ('tafadzwa.sibanda@example.com', '2003789012345', 'Steward Bank',  40.00,  2.00,  42.00,  'FAILED',    'this_month_early'),
+        ('tafadzwa.sibanda@example.com', '1002456789012', 'CABS',         500.00, 15.00, 515.00,  'PENDING',   'pending_old_90m'),
         ('tafadzwa.sibanda@example.com', '2003789012345', 'Steward Bank',  15.00,  2.00,  17.00,  'CANCELLED', 'this_month_mid')
         -- Chipo Mutasa has a saved recipient and no rows here.
 ) AS v(customer_email, account_number, bank_or_wallet, amount, fee, total, status, when_label)

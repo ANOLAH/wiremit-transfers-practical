@@ -101,7 +101,7 @@ That runs the three questions in `db/queries.sql`. The session time zone is `Afr
 
 - 10.00 and 1000.00 are allowed. 9.99 and 1000.01 are not.
 - The percentage is rounded to cents first. The 2.00 minimum applies to that rounded fee. 66.67 × 3% is 2.0001, which rounds to 2.00. 105.50 × 3% is 3.165, which rounds half up to 3.17.
-- The fee column in the seed is an illustration so the analytical queries have mixed fees. It is not the 3% rule. Rows created by `POST /transfers` use `app/fee.py`.
+- Rows created by `POST /transfers` use `app/fee.py`. The seed data uses the same 3% rule.
 - A bad create (unknown customer, wrong recipient, amount out of range, malformed body) is 400. A missing transfer, or a customer id on the list endpoint, is 404. Cancel of a transfer that is not `PENDING` is 409.
 - `?status=` must be `PENDING`, `PAID`, `FAILED`, or `CANCELLED`. Lowercase is rejected.
 - The page is a staff-style screen for the sample customers. It does not authenticate the caller. That is acceptable for this version and would not be acceptable in production.
