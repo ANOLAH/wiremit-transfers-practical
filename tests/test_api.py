@@ -301,6 +301,22 @@ def test_list_transfers_is_empty_when_the_customer_has_none(
     assert response.json() == []
 
 
+def test_web_ui_is_served() -> None:
+    with TestClient(app) as test_client:
+        page = test_client.get("/")
+        assert page.status_code == 200
+        assert "Send money" in page.text
+        assert "/static/app.js" in page.text
+
+        css = test_client.get("/static/styles.css")
+        assert css.status_code == 200
+        assert "text/css" in css.headers["content-type"]
+
+        script = test_client.get("/static/app.js")
+        assert script.status_code == 200
+        assert "previewQuote" in script.text
+
+
 def test_customer_and_recipient_lists(client: TestClient, books: Books) -> None:
     customers = client.get("/customers")
     assert customers.status_code == 200

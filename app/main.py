@@ -1,17 +1,20 @@
-"""Wiremit transfer API.
+"""Wiremit transfer API and the send-money page.
 
 Run it with the database URL in the environment:
 
     uvicorn app.main:app --reload
 
 Tables come from db/schema.sql. This module does not create them.
+The page at ``/`` is static/index.html. Its CSS and JavaScript are under ``/static``.
 """
 
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -182,3 +185,18 @@ def list_recipients(customer_id: int, db: Db) -> list[Recipient]:
         .order_by(Recipient.id)
     ).all()
     return list(rows)
+
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    """The send-money page."""
+    return FileResponse(
+        STATIC_DIR / "index.html",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

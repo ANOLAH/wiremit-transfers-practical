@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wiremit — Send money</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#send-form">Skip to send money</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">W</span>
+        <div>
+          <p class="brand-name">Wiremit</p>
+          <p class="brand-tag">USD transfers to Zimbabwe</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="app-alert" class="banner" role="alert" hidden></p>
+
+    <section class="panel customer-panel" aria-labelledby="customer-label">
+      <div class="customer-row">
+        <div class="field grow">
+          <label id="customer-label" for="customer">Customer</label>
+          <select id="customer" name="customer">
+            <option value="">Loading customers…</option>
+          </select>
+        </div>
+        <p id="customer-meta" class="meta"></p>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="panel" aria-labelledby="send-heading">
+        <h1 id="send-heading">Send money</h1>
+        <p class="lede">
+          The fee is 3% of the amount, rounded half up to the nearest cent,
+          and never less than 2.00 USD. The customer pays the amount plus the fee.
+        </p>
+
+        <form id="send-form" novalidate>
+          <div class="field">
+            <label for="recipient">Recipient</label>
+            <select id="recipient" name="recipient">
+              <option value="">Choose a customer first</option>
+            </select>
+            <p id="recipient-note" class="hint"></p>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount (USD)</label>
+            <div class="amount-field">
+              <span class="amount-prefix" aria-hidden="true">USD</span>
+              <input
+                id="amount"
+                name="amount"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="50.00"
+                aria-describedby="preview-note"
+              >
+            </div>
+          </div>
+
+          <div class="preview" aria-live="polite">
+            <div>
+              <p class="preview-label">Fee</p>
+              <p id="fee-preview" class="preview-value">—</p>
+            </div>
+            <div>
+              <p class="preview-label">Total</p>
+              <p id="total-preview" class="preview-value preview-total">—</p>
+            </div>
+            <p id="preview-note" class="hint">Enter an amount between 10.00 and 1,000.00 USD.</p>
+          </div>
+
+          <button id="send-button" class="button-primary" type="submit">Send money</button>
+        </form>
+
+        <p id="form-message" class="message" role="status"></p>
+      </section>
+
+      <section class="panel" id="history" aria-labelledby="history-heading">
+        <div class="section-head">
+          <h2 id="history-heading">Transfers</h2>
+          <p class="lede">Newest first. Cancel is available while a transfer is pending.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter by status">
+          <button type="button" data-status="ALL" aria-pressed="true">All</button>
+          <button type="button" data-status="PENDING" aria-pressed="false">Pending</button>
+          <button type="button" data-status="PAID" aria-pressed="false">Paid</button>
+          <button type="button" data-status="FAILED" aria-pressed="false">Failed</button>
+          <button type="button" data-status="CANCELLED" aria-pressed="false">Cancelled</button>
+        </div>
+
+        <p id="history-message" class="message" role="status"></p>
+
+        <div id="table-wrap" class="table-scroll" hidden>
+          <table>
+            <caption class="sr-only">Transfers for the selected customer</caption>
+            <thead>
+              <tr>
+                <th scope="col">Recipient</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col" class="num">Fee</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col">When</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="transfer-rows"></tbody>
+          </table>
+        </div>
+        <p id="empty-history" class="empty" hidden>No transfers yet.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
