@@ -1,0 +1,7 @@
+# Pinned to the versions exercised by tests/test_fee.py and tests/test_api.py.
+fastapi==0.165.2
+uvicorn==0.56.0
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.9
+httpx2==2.18.1
+pytest==9.2.0
